@@ -1,0 +1,51 @@
+﻿get:
+  tags:
+    - Links
+  summary: Resolve a short code to the original URL
+  description: Returns stored link metadata in JSON form.
+  operationId: getLinkByCode
+  parameters:
+    - $ref: '../components/parameters/short-code.yaml'
+  responses:
+    '200':
+      description: Link found
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/get-link-response.yaml'
+          examples:
+            found:
+              value:
+                short_code: AbC123xyZ_
+                short_url: http://localhost:8080/AbC123xyZ_
+                original_url: https://example.com/products/42?ref=campaign
+    '400':
+      description: Invalid short code format
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/error-response.yaml'
+          examples:
+            invalidCode:
+              value:
+                error:
+                  code: invalid_argument
+                  message: short_code must match ^[A-Za-z0-9_]{10}$
+    '404':
+      description: Link not found
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/error-response.yaml'
+          examples:
+            notFound:
+              value:
+                error:
+                  code: not_found
+                  message: link not found
+    '500':
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/error-response.yaml'

@@ -1,0 +1,15 @@
+﻿type: object
+additionalProperties: false
+required:
+  - short_code
+  - short_url
+  - original_url
+properties:
+  short_code:
+    $ref: './short-code.yaml'
+  short_url:
+    type: string
+    format: uri
+  original_url:
+    type: string
+    format: uri

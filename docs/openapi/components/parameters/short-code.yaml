@@ -1,0 +1,7 @@
+﻿name: short_code
+in: path
+required: true
+description: 10-character short code
+schema:
+  $ref: '../schemas/short-code.yaml'
+example: AbC123xyZ_

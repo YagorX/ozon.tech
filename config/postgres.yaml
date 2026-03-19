@@ -1,0 +1,18 @@
+service_name: url-shortener
+env: local
+version: dev
+log_level: info
+shutdown_timeout: 10s
+
+http:
+  port: 8080
+  base_url: http://localhost:8080
+  read_timeout: 5s
+  write_timeout: 10s
+  idle_timeout: 30s
+
+postgres:
+  dsn: postgres://shortener:shortener@localhost:5432/shortener?sslmode=disable
+  max_open_conns: 10
+  max_idle_conns: 5
+  conn_max_lifetime: 30m

@@ -1,0 +1,20 @@
+﻿type: object
+additionalProperties: false
+required:
+  - short_code
+  - short_url
+  - original_url
+  - reused
+properties:
+  short_code:
+    $ref: './short-code.yaml'
+  short_url:
+    type: string
+    format: uri
+    description: Fully qualified short URL
+  original_url:
+    type: string
+    format: uri
+  reused:
+    type: boolean
+    description: True when the URL was already present and existing mapping was returned

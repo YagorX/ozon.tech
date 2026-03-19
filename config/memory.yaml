@@ -1,0 +1,15 @@
+service_name: url-shortener
+env: local
+version: dev
+log_level: info
+shutdown_timeout: 10s
+
+http:
+  port: 8080
+  base_url: http://localhost:8080
+  read_timeout: 5s
+  write_timeout: 10s
+  idle_timeout: 30s
+
+inmemory:
+  initial_capacity: 1024

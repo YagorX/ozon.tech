@@ -1,0 +1,10 @@
+﻿type: object
+additionalProperties: false
+required:
+  - original_url
+properties:
+  original_url:
+    type: string
+    format: uri
+    description: Absolute original URL to shorten
+    example: https://example.com/products/42?ref=campaign

@@ -1,0 +1,55 @@
+﻿openapi: 3.1.0
+info:
+  title: URL Shortener API
+  version: 0.1.0
+  description: |
+    API contract for a URL shortener service.
+
+    Rules:
+    - One original URL maps to exactly one short code.
+    - Short code length is always 10 characters.
+    - Allowed characters are A-Z, a-z, 0-9 and underscore.
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+tags:
+  - name: Links
+    description: Link creation and lookup
+  - name: Redirect
+    description: Public redirect endpoint
+  - name: Health
+    description: Service health checks
+  - name: Admin
+    description: Operational endpoints
+paths:
+  /api/v1/links:
+    $ref: './openapi/paths/links.yaml'
+  /api/v1/links/{short_code}:
+    $ref: './openapi/paths/link-by-code.yaml'
+  /{short_code}:
+    $ref: './openapi/paths/redirect-by-code.yaml'
+  /healthz:
+    $ref: './openapi/paths/healthz.yaml'
+  /ready:
+    $ref: './openapi/paths/ready.yaml'
+  /admin/log-level:
+    $ref: './openapi/paths/admin-log-level.yaml'
+components:
+  parameters:
+    ShortCode:
+      $ref: './openapi/components/parameters/short-code.yaml'
+  schemas:
+    CreateLinkRequest:
+      $ref: './openapi/components/schemas/create-link-request.yaml'
+    CreateLinkResponse:
+      $ref: './openapi/components/schemas/create-link-response.yaml'
+    GetLinkResponse:
+      $ref: './openapi/components/schemas/get-link-response.yaml'
+    ShortCode:
+      $ref: './openapi/components/schemas/short-code.yaml'
+    HealthResponse:
+      $ref: './openapi/components/schemas/health-response.yaml'
+    ErrorResponse:
+      $ref: './openapi/components/schemas/error-response.yaml'
+    LogLevelResponse:
+      $ref: './openapi/components/schemas/log-level-response.yaml'

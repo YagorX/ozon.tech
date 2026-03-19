@@ -1,0 +1,22 @@
+﻿get:
+  tags:
+    - Health
+  summary: Readiness check
+  operationId: readinessCheck
+  responses:
+    '200':
+      description: Service is ready
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/health-response.yaml'
+          examples:
+            ready:
+              value:
+                status: ready
+    '503':
+      description: Service is not ready
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/error-response.yaml'

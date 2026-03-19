@@ -1,0 +1,8 @@
+﻿type: object
+additionalProperties: false
+required:
+  - level
+properties:
+  level:
+    type: string
+    example: info

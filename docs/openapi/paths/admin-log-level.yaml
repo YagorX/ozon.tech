@@ -1,0 +1,41 @@
+﻿get:
+  tags:
+    - Admin
+  summary: Get current runtime log level
+  operationId: getLogLevel
+  responses:
+    '200':
+      description: Current log level
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/log-level-response.yaml'
+post:
+  tags:
+    - Admin
+  summary: Update runtime log level
+  operationId: setLogLevel
+  parameters:
+    - name: level
+      in: query
+      required: true
+      schema:
+        type: string
+        enum:
+          - debug
+          - info
+          - warn
+          - error
+  responses:
+    '200':
+      description: Log level updated
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/log-level-response.yaml'
+    '400':
+      description: Invalid log level
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/error-response.yaml'

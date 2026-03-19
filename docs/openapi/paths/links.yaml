@@ -1,0 +1,63 @@
+﻿post:
+  tags:
+    - Links
+  summary: Create a short link or return an existing one
+  description: |
+    Creates a short link for the provided original URL.
+    If the URL has already been shortened before, the existing mapping is returned.
+  operationId: createShortLink
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../components/schemas/create-link-request.yaml'
+        examples:
+          default:
+            value:
+              original_url: https://example.com/products/42?ref=campaign
+  responses:
+    '201':
+      description: New short link created
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/create-link-response.yaml'
+          examples:
+            created:
+              value:
+                short_code: AbC123xyZ_
+                short_url: http://localhost:8080/AbC123xyZ_
+                original_url: https://example.com/products/42?ref=campaign
+                reused: false
+    '200':
+      description: Existing short link returned for the same original URL
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/create-link-response.yaml'
+          examples:
+            reused:
+              value:
+                short_code: AbC123xyZ_
+                short_url: http://localhost:8080/AbC123xyZ_
+                original_url: https://example.com/products/42?ref=campaign
+                reused: true
+    '400':
+      description: Invalid request payload or invalid URL
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/error-response.yaml'
+          examples:
+            invalidUrl:
+              value:
+                error:
+                  code: invalid_argument
+                  message: original_url must be a valid absolute URL
+    '500':
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/error-response.yaml'

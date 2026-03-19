@@ -1,0 +1,35 @@
+﻿get:
+  tags:
+    - Redirect
+  summary: Redirect to the original URL by short code
+  description: Public endpoint intended for browser navigation.
+  operationId: redirectByCode
+  parameters:
+    - $ref: '../components/parameters/short-code.yaml'
+  responses:
+    '302':
+      description: Redirect to the original URL
+      headers:
+        Location:
+          description: Target original URL
+          schema:
+            type: string
+            format: uri
+    '400':
+      description: Invalid short code format
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/error-response.yaml'
+    '404':
+      description: Link not found
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/error-response.yaml'
+    '500':
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/error-response.yaml'
