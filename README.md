@@ -1,30 +1,119 @@
-Задание (Стажер-разработчик)
+﻿# URL Shortener
 
-Укорачиватель ссылок
+HTTP-сервис на Go для создания коротких ссылок с двумя режимами хранения: `memory` и `postgres`.
 
-Необходимо реализовать сервис, который должен предоставлять API по созданию сокращенных ссылок следующего формата:
-- Ссылка должна быть уникальной и на один оригинальный URL должна ссылаться только одна сокращенная ссылка.
-- Ссылка должна быть длинной 10 символов
-- Ссылка должна состоять из символов латинского алфавита в нижнем и верхнем регистре, цифр и символа _ (подчеркивание)
+## Что умеет сервис
 
-Сервис должен быть написан на Go и принимать следующие запросы по http:
-1. Метод Post, который будет сохранять оригинальный URL в базе и возвращать сокращённый
-2. Метод Get, который будет принимать сокращённый URL и возвращать оригинальный URL
+- `POST /api/v1/links` — создаёт короткую ссылку или возвращает уже существующую для того же `original_url`
+- `GET /api/v1/links/{short_code}` — возвращает метаданные ссылки в JSON
+- `GET /{short_code}` — делает redirect на оригинальный URL
+- `GET /healthz` — liveness check
+- `GET /ready` — readiness check
+- `GET /admin/log-level` и `POST /admin/log-level?level=...` — просмотр и изменение runtime log level
 
-Решение должно быть предоставлено в «конечном виде», а именно:
-- Сервис должен быть распространён в виде Docker-образа 
-- В качестве хранилища ожидается использовать две реализации. Какое хранилище использовать, указывается параметром при запуске сервиса.  
-    - Первое это postgresql.
-    - Второе - самостоятельно написать пакет для хранения ссылок в памяти приложения.
-- Покрыть реализованный функционал Unit-тестами
+Правила:
 
-Результат предоставить в виде публичного репозитория на github.com
+- один и тот же `original_url` всегда даёт одну и ту же short link
+- `short_code` всегда длиной `10`
+- допустимые символы: `A-Z`, `a-z`, `0-9`, `_`
 
-В процессе собеседования-ревью посмотрим:
-- Как генерируются ссылки и почему предложенный алгоритм будет работать; насколько он соответствует заданию и прост в понимании.
-- Как раскиданы типы по файлам, файлики по пакетам, пакеты по приложению: структуру проекта.
-- Как обрабатываются ошибки в разных сценариях использования
-- Насколько удобен и логичен сервис в использовании
-- Как сервис будет себя вести, если им будут пользоваться одновременно сотни людей (как например youtu.be / ya.cc)
-- Что будет, если сервис оставить работать на очень долгое время
-- Общую чистоту кода
+## Конфигурация
+
+Готовые конфиги лежат в:
+
+- `config/memory.yaml`
+- `config/postgres.yaml`
+
+Поддерживаются флаги запуска:
+
+- `-storage=memory|postgres`
+- `-config=path/to/config.yaml`
+
+Приоритет конфигурации:
+
+1. YAML-файл
+2. environment variables
+3. значения по умолчанию в struct tags
+
+## Локальный запуск
+
+Запуск с in-memory storage:
+
+```powershell
+go run ./cmd/shortener -storage=memory
+```
+
+Запуск с postgres storage:
+
+```powershell
+go run ./cmd/shortener -storage=postgres
+```
+
+Если нужен явный конфиг:
+
+```powershell
+go run ./cmd/shortener -storage=postgres -config=config/postgres.yaml
+```
+
+## PostgreSQL и миграции
+
+DDL лежит в `migrations/001_create_links.sql`.
+
+Таблица `links` содержит:
+
+- уникальный `short_code`
+- уникальный `original_url`
+- `created_at`
+- check constraint на формат `short_code`
+
+Для отката добавлен `migrations/001_create_links.down.sql`.
+
+## Docker
+
+Сборка образа:
+
+```powershell
+docker build -t url-shortener .
+```
+
+Запуск контейнера с memory storage:
+
+```powershell
+docker run --rm -p 8080:8080 url-shortener -storage=memory
+```
+
+Поднять приложение вместе с PostgreSQL:
+
+```powershell
+docker compose up --build
+```
+
+## Тесты
+
+```powershell
+go test ./...
+```
+
+Сейчас покрыты unit-тестами:
+
+- service layer
+- in-memory repository
+- HTTP handlers
+
+## API-документация
+
+- основной OpenAPI entry point: `docs/openapi.yaml`
+- краткое описание контракта: `docs/api-contract.md`
+
+## Структура проекта
+
+- `cmd/shortener` — точка входа
+- `internal/app` — composition root и lifecycle приложения
+- `internal/config` — загрузка и валидация конфига
+- `internal/repository` — storage abstractions и реализации
+- `internal/service` — бизнес-логика shortener
+- `internal/transport/http/v1` — HTTP API, handlers, middleware
+- `internal/observability` — logger
+- `config` — runtime config files
+- `migrations` — SQL schema
+- `docs` — API contract и OpenAPI

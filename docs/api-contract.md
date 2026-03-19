@@ -5,7 +5,9 @@ Primary API:
 - `POST /api/v1/links` creates a short link or returns the existing mapping for the same `original_url`
 - `GET /api/v1/links/{short_code}` returns link metadata in JSON
 - `GET /{short_code}` performs a browser-friendly redirect
-- `GET /healthz` is a health check
+- `GET /healthz` is a liveness check
+- `GET /ready` is a readiness check
+- `GET /admin/log-level` and `POST /admin/log-level?level=...` provide runtime log-level control
 
 Core contract decisions:
 
@@ -13,6 +15,7 @@ Core contract decisions:
 - allowed characters are `A-Z`, `a-z`, `0-9`, `_`
 - the service is idempotent for the same `original_url`
 - `POST /api/v1/links` returns `201` for a new mapping and `200` when the mapping already exists
+- redirects use `302 Found`
 
 OpenAPI structure:
 

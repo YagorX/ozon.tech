@@ -1,1 +1,8 @@
-.gocache
+﻿.gocache
+.docker-config
+.env
+.env.*
+*.log
+bin/
+dist/
+coverage.out
