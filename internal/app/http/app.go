@@ -32,13 +32,22 @@ func New(log *slog.Logger, server *http.Server) (*App, error) {
 
 func (a *App) Run() error {
 	const op = "httpapp.Run"
+	if a == nil {
+		return fmt.Errorf("%s: app is nil", op)
+	}
+	if a.log == nil {
+		return fmt.Errorf("%s: logger is nil", op)
+	}
+	if a.server == nil {
+		return fmt.Errorf("%s: http server is nil", op)
+	}
 
 	log := a.log.With(
 		slog.String("op", op),
 		slog.String("addr", a.server.Addr),
 	)
 
-	log.Info("http server started")
+	log.Info("starting http server")
 
 	if err := a.server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return fmt.Errorf("%s: %w", op, err)
@@ -49,6 +58,15 @@ func (a *App) Run() error {
 
 func (a *App) Stop(ctx context.Context) error {
 	const op = "httpapp.Stop"
+	if a == nil {
+		return fmt.Errorf("%s: app is nil", op)
+	}
+	if a.log == nil {
+		return fmt.Errorf("%s: logger is nil", op)
+	}
+	if a.server == nil {
+		return fmt.Errorf("%s: http server is nil", op)
+	}
 
 	a.log.With(
 		slog.String("op", op),

@@ -1,39 +1,63 @@
-﻿# URL Shortener
+# URL Shortener
 
-HTTP-сервис на Go для создания коротких ссылок с двумя режимами хранения: `memory` и `postgres`.
+Это тестовый сервис для сокращения ссылок на Go.
 
-## Что умеет сервис
+Сервис умеет:
+- создавать короткую ссылку для исходного URL
+- возвращать исходный URL по `short_code`
+- делать redirect по короткой ссылке
+- работать с двумя типами хранилища: `memory` и `postgres`
 
-- `POST /api/v1/links` — создаёт короткую ссылку или возвращает уже существующую для того же `original_url`
-- `GET /api/v1/links/{short_code}` — возвращает метаданные ссылки в JSON
-- `GET /{short_code}` — делает redirect на оригинальный URL
-- `GET /healthz` — liveness check
-- `GET /ready` — readiness check
-- `GET /admin/log-level` и `POST /admin/log-level?level=...` — просмотр и изменение runtime log level
-
-Правила:
-
-- один и тот же `original_url` всегда даёт одну и ту же short link
-- `short_code` всегда длиной `10`
+Основные правила:
+- для одного и того же `original_url` всегда возвращается одна и та же короткая ссылка
+- `short_code` всегда состоит из `10` символов
 - допустимые символы: `A-Z`, `a-z`, `0-9`, `_`
+
+## API
+
+Основные endpoint'ы:
+- `POST /api/v1/links` — создать короткую ссылку
+- `GET /api/v1/links/{short_code}` — получить исходный URL в JSON
+- `GET /{short_code}` — redirect на исходный URL
+- `GET /healthz` — liveness probe
+- `GET /ready` — readiness probe
+
+Дополнительно:
+- `GET /admin/log-level`
+- `POST /admin/log-level?level=debug|info|warn|error`
+
+Подробнее контракт описан в:
+- `docs/openapi.yaml`
+- `docs/api-contract.md`
+
+## Как устроено хранение
+
+В проекте есть две реализации хранилища:
+- `memory` — для локальной разработки и простого запуска
+- `postgres` — для более реалистичного сценария
+
+Для `postgres` в таблице `links` есть:
+- уникальный индекс по `short_code`
+- уникальный индекс по `original_url`
+- `created_at`
+- check constraint на формат `short_code`
+
+SQL-схема лежит в `migrations/001_create_links.sql`.
 
 ## Конфигурация
 
-Готовые конфиги лежат в:
-
+Готовые конфиги:
 - `config/memory.yaml`
 - `config/postgres.yaml`
 
-Поддерживаются флаги запуска:
-
+Поддерживаются флаги:
 - `-storage=memory|postgres`
 - `-config=path/to/config.yaml`
 
-Приоритет конфигурации:
-
+Приоритет конфигурации такой:
 1. YAML-файл
 2. environment variables
-3. значения по умолчанию в struct tags
+3. значения по умолчанию
 
 ## Локальный запуск
 
@@ -49,71 +73,87 @@ go run ./cmd/shortener -storage=memory
 go run ./cmd/shortener -storage=postgres
 ```
 
-Если нужен явный конфиг:
+Если нужно явно передать конфиг:
 
 ```powershell
 go run ./cmd/shortener -storage=postgres -config=config/postgres.yaml
 ```
 
-## PostgreSQL и миграции
+По умолчанию локальный сервис поднимается на `http://localhost:8080`.
 
-DDL лежит в `migrations/001_create_links.sql`.
+## Запуск через Docker Compose
 
-Таблица `links` содержит:
-
-- уникальный `short_code`
-- уникальный `original_url`
-- `created_at`
-- check constraint на формат `short_code`
-
-Для отката добавлен `migrations/001_create_links.down.sql`.
-
-## Docker
-
-Сборка образа:
-
-```powershell
-docker build -t url-shortener .
-```
-
-Запуск контейнера с memory storage:
-
-```powershell
-docker run --rm -p 8080:8080 url-shortener -storage=memory
-```
-
-Поднять приложение вместе с PostgreSQL:
+Поднять Postgres и приложение:
 
 ```powershell
 docker compose up --build
 ```
 
+После запуска:
+- API будет доступен на `http://localhost:8081`
+- PostgreSQL будет доступен на `localhost:5433`
+
+Подключение к PostgreSQL с хоста:
+- host: `localhost`
+- port: `5433`
+- database: `shortener`
+- user: `shortener`
+- password: `shortener`
+
+Если нужно поднять только PostgreSQL:
+
+```powershell
+docker compose up -d postgres
+```
+
+## Примеры запросов
+
+Создание ссылки:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/v1/links" -ContentType "application/json" -Body '{"original_url":"https://example.com/articles/42"}'
+```
+
+Получение по `short_code`:
+
+```powershell
+curl.exe -i http://localhost:8080/api/v1/links/AbC123xyZ_
+```
+
+Redirect:
+
+```powershell
+curl.exe -i http://localhost:8080/AbC123xyZ_
+```
+
 ## Тесты
+
+Запуск unit-тестов:
 
 ```powershell
 go test ./...
 ```
 
-Сейчас покрыты unit-тестами:
-
+Сейчас тестами покрыты:
 - service layer
 - in-memory repository
 - HTTP handlers
 
-## API-документация
-
-- основной OpenAPI entry point: `docs/openapi.yaml`
-- краткое описание контракта: `docs/api-contract.md`
-
 ## Структура проекта
 
 - `cmd/shortener` — точка входа
-- `internal/app` — composition root и lifecycle приложения
-- `internal/config` — загрузка и валидация конфига
-- `internal/repository` — storage abstractions и реализации
-- `internal/service` — бизнес-логика shortener
-- `internal/transport/http/v1` — HTTP API, handlers, middleware
-- `internal/observability` — logger
-- `config` — runtime config files
-- `migrations` — SQL schema
-- `docs` — API contract и OpenAPI
+- `internal/app` — инициализация приложения и lifecycle
+- `internal/config` — загрузка и валидация конфигурации
+- `internal/repository` — интерфейсы и реализации хранилища
+- `internal/service` — бизнес-логика
+- `internal/transport/http/v1` — HTTP API
+- `internal/observability` — логирование
+- `config` — готовые конфиги
+- `migrations` — SQL-схема
+- `docs` — OpenAPI и описание API
+
+## Что ещё стоит учитывать
+
+- `memory` storage удобен для разработки, но не подходит для нескольких инстансов сервиса
+- в `postgres`-режиме уникальность обеспечивается на уровне БД
+- при повторных запросах на один и тот же URL сервис не создаёт новую запись, а возвращает уже существующую

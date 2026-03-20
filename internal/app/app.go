@@ -36,7 +36,6 @@ func New(ctx context.Context, cfg *config.Config) (*App, error) {
 		Version: cfg.Version,
 		Level:   cfg.LogLevel,
 	})
-	observability.SetDefaultLogger(runtimeLogger.Logger)
 
 	storage, db, readinessChecker, err := buildRepository(ctx, cfg, runtimeLogger.Logger)
 	if err != nil {
@@ -85,6 +84,12 @@ func New(ctx context.Context, cfg *config.Config) (*App, error) {
 func (a *App) Run() error {
 	if a == nil {
 		return errors.New("app is nil")
+	}
+	if a.HTTPServer == nil {
+		return errors.New("http server is nil")
+	}
+	if a.logger == nil {
+		return errors.New("logger is nil")
 	}
 
 	go func() {

@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: shortener
       POSTGRES_PASSWORD: shortener
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./migrations/001_create_links.sql:/docker-entrypoint-initdb.d/001_create_links.sql:ro
@@ -25,11 +25,11 @@ services:
     environment:
       APP_ENV: docker
       APP_VERSION: docker
-      BASE_URL: http://localhost:8080
+      BASE_URL: http://localhost:8081
       STORAGE_TYPE: postgres
       POSTGRES_DSN: postgres://shortener:shortener@postgres:5432/shortener?sslmode=disable
     ports:
-      - "8080:8080"
+      - "8081:8080"
     depends_on:
       postgres:
         condition: service_healthy

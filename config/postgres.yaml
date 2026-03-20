@@ -12,7 +12,7 @@ http:
   idle_timeout: 30s
 
 postgres:
-  dsn: postgres://shortener:shortener@localhost:5432/shortener?sslmode=disable
+  dsn: postgres://shortener:shortener@localhost:5433/shortener?sslmode=disable
   max_open_conns: 10
   max_idle_conns: 5
   conn_max_lifetime: 30m

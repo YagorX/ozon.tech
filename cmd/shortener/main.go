@@ -9,6 +9,7 @@ import (
 
 	"github.com/YagorX/ozon-tech/internal/app"
 	"github.com/YagorX/ozon-tech/internal/config"
+	"github.com/YagorX/ozon-tech/internal/observability"
 )
 
 func main() {
@@ -17,6 +18,13 @@ func main() {
 		slog.Error("failed to load config", slog.String("error", err.Error()))
 		os.Exit(1)
 	}
+
+	observability.SetDefaultLogger(observability.NewLogger(observability.LoggerOptions{
+		Service: cfg.ServiceName,
+		Env:     cfg.Env,
+		Version: cfg.Version,
+		Level:   cfg.LogLevel,
+	}).Logger)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

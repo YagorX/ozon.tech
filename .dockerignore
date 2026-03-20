@@ -1,5 +1,4 @@
 .git
-.gocache
 bin
 dist
 coverage.out

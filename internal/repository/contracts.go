@@ -17,4 +17,5 @@ type LinkRepository interface {
 	Save(ctx context.Context, link domain.Link) error
 	GetByShortCode(ctx context.Context, shortCode string) (domain.Link, error)
 	GetByOriginalURL(ctx context.Context, originalURL string) (domain.Link, error)
+	CreateOrGet(ctx context.Context, link domain.Link) (domain.Link, bool, error)
 }

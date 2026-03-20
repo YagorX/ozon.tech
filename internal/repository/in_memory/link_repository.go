@@ -79,3 +79,24 @@ func (r *LinkRepository) GetByOriginalURL(_ context.Context, originalURL string)
 
 	return link, nil
 }
+
+func (r *LinkRepository) CreateOrGet(_ context.Context, link domain.Link) (domain.Link, bool, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	if existing, ok := r.byOriginalURL[link.OriginalURL]; ok {
+		return existing, false, nil
+	}
+
+	if existing, ok := r.byShortCode[link.ShortCode]; ok {
+		if existing.OriginalURL == link.OriginalURL {
+			return existing, false, nil
+		}
+		return domain.Link{}, false, repository.ErrShortCodeConflict
+	}
+
+	r.byShortCode[link.ShortCode] = link
+	r.byOriginalURL[link.OriginalURL] = link
+
+	return link, true, nil
+}

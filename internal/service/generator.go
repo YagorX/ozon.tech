@@ -8,15 +8,30 @@ const (
 	alphabet        = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
 )
 
+const maxRandomByte = 252 // largest multiple of 63 below 256
+
 func generateShortCode() (string, error) {
-	buf := make([]byte, shortCodeLength)
-	if _, err := rand.Read(buf); err != nil {
-		return "", err
+	code := make([]byte, shortCodeLength)
+	random := make([]byte, shortCodeLength)
+
+	for i := 0; i < shortCodeLength; {
+		if _, err := rand.Read(random); err != nil {
+			return "", err
+		}
+
+		for _, b := range random {
+			if b >= maxRandomByte {
+				continue
+			}
+
+			code[i] = alphabet[int(b)%len(alphabet)]
+			i++
+
+			if i == shortCodeLength {
+				break
+			}
+		}
 	}
 
-	for i := range buf {
-		buf[i] = alphabet[int(buf[i])%len(alphabet)]
-	}
-
-	return string(buf), nil
+	return string(code), nil
 }

@@ -62,6 +62,10 @@ func TestServiceCreateCreatesNewLink(t *testing.T) {
 	if len(link.ShortCode) != 10 {
 		t.Fatalf("expected short code length 10, got %d", len(link.ShortCode))
 	}
+	if !isValidShortCode(link.ShortCode) {
+		t.Fatalf("generated invalid short code: %s", link.ShortCode)
+	}
+
 	if link.OriginalURL != "https://example.com/articles/go" {
 		t.Fatalf("unexpected original url: %s", link.OriginalURL)
 	}
@@ -85,5 +89,20 @@ func TestServiceGetByShortCodeRejectsInvalidCode(t *testing.T) {
 	_, err := svc.GetByShortCode(context.Background(), "bad")
 	if err != ErrInvalidShortCode {
 		t.Fatalf("expected ErrInvalidShortCode, got %v", err)
+	}
+}
+
+func TestGenerateShortCodeProducesValidCode(t *testing.T) {
+	code, err := generateShortCode()
+	if err != nil {
+		t.Fatalf("generate short code: %v", err)
+	}
+
+	if len(code) != shortCodeLength {
+		t.Fatalf("expected code length %d, got %d", shortCodeLength, len(code))
+	}
+
+	if !isValidShortCode(code) {
+		t.Fatalf("generated invalid short code: %s", code)
 	}
 }

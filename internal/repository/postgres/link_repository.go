@@ -94,3 +94,43 @@ func (r *LinkRepository) GetByOriginalURL(ctx context.Context, originalURL strin
 
 	return link, nil
 }
+
+func (r *LinkRepository) CreateOrGet(ctx context.Context, link domain.Link) (domain.Link, bool, error) {
+	const insertQuery = `
+		WITH inserted AS (
+			INSERT INTO links (short_code, original_url)
+			VALUES ($1, $2)
+			ON CONFLICT (original_url) DO NOTHING
+			RETURNING short_code, original_url, true AS created
+		)
+		SELECT short_code, original_url, created
+		FROM inserted
+		UNION ALL
+		SELECT short_code, original_url, false AS created
+		FROM links
+		WHERE original_url = $2
+		LIMIT 1
+	`
+
+	var (
+		result  domain.Link
+		created bool
+	)
+	err := r.db.QueryRowContext(ctx, insertQuery, link.ShortCode, link.OriginalURL).
+		Scan(&result.ShortCode, &result.OriginalURL, &created)
+	if err == nil {
+		return result, created, nil
+	}
+
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		switch {
+		case strings.Contains(pgErr.ConstraintName, "short_code"):
+			return domain.Link{}, false, repository.ErrShortCodeConflict
+		default:
+			return domain.Link{}, false, err
+		}
+	}
+
+	return domain.Link{}, false, err
+}
